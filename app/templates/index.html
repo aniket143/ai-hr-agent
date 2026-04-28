@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI HR Agent - HR Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1><span>🤖</span> AI HR Agent</h1>
+                <p>Intelligent HR Management</p>
+            </div>
+            <div class="nav-menu">
+                <a class="nav-item active" data-section="dashboard" onclick="showSection('dashboard')">
+                    <span class="icon">📊</span> Dashboard
+                </a>
+                <a class="nav-item" data-section="employees" onclick="showSection('employees')">
+                    <span class="icon">👥</span> Employees
+                </a>
+                <a class="nav-item" data-section="leave" onclick="showSection('leave')">
+                    <span class="icon">📅</span> Leave Management
+                </a>
+                <a class="nav-item" data-section="recruitment" onclick="showSection('recruitment')">
+                    <span class="icon">💼</span> Recruitment
+                </a>
+                <a class="nav-item" data-section="attendance" onclick="showSection('attendance')">
+                    <span class="icon">⏰</span> Attendance
+                </a>
+                <a class="nav-item" data-section="reviews" onclick="showSection('reviews')">
+                    <span class="icon">⭐</span> Performance Reviews
+                </a>
+                <a class="nav-item" data-section="chat" onclick="showSection('chat')">
+                    <span class="icon">💬</span> AI Assistant
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <h2 id="page-title">Dashboard</h2>
+                <div class="top-bar-actions">
+                    <span style="color: var(--text-secondary); font-size: 14px;" id="current-date"></span>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <div class="section active" id="section-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">👥</div>
+                            <div class="stat-value" id="stat-employees">0</div>
+                            <div class="stat-label">Total Employees</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon yellow">📅</div>
+                            <div class="stat-value" id="stat-leave">0</div>
+                            <div class="stat-label">Pending Leave Requests</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green">💼</div>
+                            <div class="stat-value" id="stat-jobs">0</div>
+                            <div class="stat-label">Open Positions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon purple">⭐</div>
+                            <div class="stat-value" id="stat-reviews">0</div>
+                            <div class="stat-label">Pending Reviews</div>
+                        </div>
+                    </div>
+
+                    <div class="data-table-container">
+                        <div class="table-header">
+                            <h3>Recent Employees</h3>
+                            <button class="btn btn-primary btn-sm" onclick="showSection('employees')">View All</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-employees"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Employees Section -->
+                <div class="section" id="section-employees">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                        <div style="display: flex; gap: 12px;">
+                            <select class="form-control" style="width: 180px;" id="filter-department" onchange="loadEmployees()">
+                                <option value="">All Departments</option>
+                                <option value="engineering">Engineering</option>
+                                <option value="marketing">Marketing</option>
+                                <option value="sales">Sales</option>
+                                <option value="hr">HR</option>
+                                <option value="finance">Finance</option>
+                                <option value="operations">Operations</option>
+                                <option value="product">Product</option>
+                                <option value="design">Design</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('employee-modal')">+ Add Employee</button>
+                    </div>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Leave Section -->
+                <div class="section" id="section-leave">
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                        <button class="btn btn-primary" onclick="openModal('leave-modal')">+ New Leave Request</button>
+                    </div>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Type</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leave-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Recruitment Section -->
+                <div class="section" id="section-recruitment">
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 20px; gap: 12px;">
+                        <button class="btn btn-outline" onclick="openModal('applicant-modal')">+ Add Applicant</button>
+                        <button class="btn btn-primary" onclick="openModal('job-modal')">+ Post Job</button>
+                    </div>
+                    <div class="data-table-container">
+                        <div class="table-header"><h3>Job Postings</h3></div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Department</th>
+                                    <th>Location</th>
+                                    <th>Salary Range</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobs-table"></tbody>
+                        </table>
+                    </div>
+                    <div class="data-table-container" style="margin-top: 24px;">
+                        <div class="table-header"><h3>Applicants</h3></div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Job</th>
+                                    <th>Status</th>
+                                    <th>AI Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicants-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Attendance Section -->
+                <div class="section" id="section-attendance">
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 20px; gap: 12px;">
+                        <button class="btn btn-success" onclick="openModal('clockin-modal')">Clock In</button>
+                    </div>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Date</th>
+                                    <th>Clock In</th>
+                                    <th>Clock Out</th>
+                                    <th>Hours Worked</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="section" id="section-reviews">
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                        <button class="btn btn-primary" onclick="openModal('review-modal')">+ New Review</button>
+                    </div>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Period</th>
+                                    <th>Year</th>
+                                    <th>Rating</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reviews-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- AI Chat Section -->
+                <div class="section" id="section-chat">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="chat-message assistant">
+                                <div class="chat-avatar ai">🤖</div>
+                                <div class="chat-bubble">
+                                    Hello! I'm your AI HR Assistant. I can help you with:
+
+• Leave policies and requests
+• Employee onboarding
+• Performance reviews
+• Company policies
+• Recruitment queries
+• General HR questions
+
+What would you like to know?
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-suggestions" id="chat-suggestions">
+                            <button class="suggestion-chip" onclick="sendSuggestion('How do I request leave?')">How do I request leave?</button>
+                            <button class="suggestion-chip" onclick="sendSuggestion('What are the company benefits?')">What are the company benefits?</button>
+                            <button class="suggestion-chip" onclick="sendSuggestion('Tell me about the onboarding process')">Onboarding process</button>
+                            <button class="suggestion-chip" onclick="sendSuggestion('How does performance review work?')">Performance reviews</button>
+                        </div>
+                        <div class="chat-input-area">
+                            <input type="text" class="chat-input" id="chat-input" placeholder="Ask your HR question..." onkeypress="if(event.key==='Enter')sendMessage()">
+                            <button class="chat-send" onclick="sendMessage()">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Modal -->
+    <div class="modal-overlay" id="employee-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Employee</h3>
+                <button class="modal-close" onclick="closeModal('employee-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Employee ID</label>
+                        <input type="text" class="form-control" id="emp-id" placeholder="EMP-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" id="emp-email" placeholder="john@company.com">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" class="form-control" id="emp-fname" placeholder="John">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" class="form-control" id="emp-lname" placeholder="Doe">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select class="form-control" id="emp-dept">
+                            <option value="engineering">Engineering</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="sales">Sales</option>
+                            <option value="hr">HR</option>
+                            <option value="finance">Finance</option>
+                            <option value="operations">Operations</option>
+                            <option value="product">Product</option>
+                            <option value="design">Design</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Position</label>
+                        <input type="text" class="form-control" id="emp-position" placeholder="Software Engineer">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Salary</label>
+                        <input type="number" class="form-control" id="emp-salary" placeholder="75000">
+                    </div>
+                    <div class="form-group">
+                        <label>Hire Date</label>
+                        <input type="date" class="form-control" id="emp-hire-date">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" class="form-control" id="emp-phone" placeholder="+1234567890">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('employee-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createEmployee()">Add Employee</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Modal -->
+    <div class="modal-overlay" id="leave-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>New Leave Request</h3>
+                <button class="modal-close" onclick="closeModal('leave-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Employee ID (numeric)</label>
+                    <input type="number" class="form-control" id="leave-emp-id" placeholder="1">
+                </div>
+                <div class="form-group">
+                    <label>Leave Type</label>
+                    <select class="form-control" id="leave-type">
+                        <option value="annual">Annual</option>
+                        <option value="sick">Sick</option>
+                        <option value="personal">Personal</option>
+                        <option value="maternity">Maternity</option>
+                        <option value="paternity">Paternity</option>
+                        <option value="unpaid">Unpaid</option>
+                        <option value="bereavement">Bereavement</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" class="form-control" id="leave-start">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" class="form-control" id="leave-end">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Reason</label>
+                    <textarea class="form-control" id="leave-reason" placeholder="Reason for leave..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('leave-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createLeaveRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Posting Modal -->
+    <div class="modal-overlay" id="job-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Post New Job</h3>
+                <button class="modal-close" onclick="closeModal('job-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Job Title</label>
+                        <input type="text" class="form-control" id="job-title" placeholder="Senior Developer">
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" class="form-control" id="job-dept" placeholder="Engineering">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="form-control" id="job-desc" placeholder="Job description..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Requirements</label>
+                    <textarea class="form-control" id="job-req" placeholder="Job requirements..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Min Salary</label>
+                        <input type="number" class="form-control" id="job-salary-min" placeholder="60000">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Salary</label>
+                        <input type="number" class="form-control" id="job-salary-max" placeholder="120000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" class="form-control" id="job-location" placeholder="Remote / New York">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('job-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createJobPosting()">Post Job</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applicant Modal -->
+    <div class="modal-overlay" id="applicant-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add Applicant</h3>
+                <button class="modal-close" onclick="closeModal('applicant-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Job ID</label>
+                    <input type="number" class="form-control" id="app-job-id" placeholder="1">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" class="form-control" id="app-fname" placeholder="Jane">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" class="form-control" id="app-lname" placeholder="Smith">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" id="app-email" placeholder="jane@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" class="form-control" id="app-phone" placeholder="+1234567890">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Resume Text</label>
+                    <textarea class="form-control" id="app-resume" placeholder="Paste resume content..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Cover Letter</label>
+                    <textarea class="form-control" id="app-cover" placeholder="Cover letter..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('applicant-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createApplicant()">Add Applicant</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clock In Modal -->
+    <div class="modal-overlay" id="clockin-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Clock In</h3>
+                <button class="modal-close" onclick="closeModal('clockin-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Employee ID (numeric)</label>
+                    <input type="number" class="form-control" id="clockin-emp-id" placeholder="1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('clockin-modal')">Cancel</button>
+                <button class="btn btn-success" onclick="clockIn()">Clock In</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div class="modal-overlay" id="review-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>New Performance Review</h3>
+                <button class="modal-close" onclick="closeModal('review-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Employee ID</label>
+                        <input type="number" class="form-control" id="rev-emp-id" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Reviewer ID</label>
+                        <input type="number" class="form-control" id="rev-reviewer-id" placeholder="2">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Period</label>
+                        <select class="form-control" id="rev-period">
+                            <option value="q1">Q1</option>
+                            <option value="q2">Q2</option>
+                            <option value="q3">Q3</option>
+                            <option value="q4">Q4</option>
+                            <option value="annual">Annual</option>
+                            <option value="probation">Probation</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Year</label>
+                        <input type="number" class="form-control" id="rev-year" placeholder="2025">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Overall Rating (1-5)</label>
+                    <input type="number" class="form-control" id="rev-rating" min="1" max="5" step="0.5" placeholder="4.0">
+                </div>
+                <div class="form-group">
+                    <label>Strengths</label>
+                    <textarea class="form-control" id="rev-strengths" placeholder="Key strengths..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Areas for Improvement</label>
+                    <textarea class="form-control" id="rev-improvements" placeholder="Areas to improve..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Goals</label>
+                    <textarea class="form-control" id="rev-goals" placeholder="Goals for next period..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Comments</label>
+                    <textarea class="form-control" id="rev-comments" placeholder="Additional comments..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('review-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createReview()">Submit Review</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
